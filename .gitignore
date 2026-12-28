@@ -1,0 +1,77 @@
+# ===== Python 运行时 =====
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== 本地数据与隐私（人脸照片、任务库、账号库、上传与产出）=====
+# data/ 内含 uploads/（用户人脸照片）、outputs/（生成的视频与音频）、
+# jobs.db、accounts*.sqlite3、demo.sqlite3、cache/、generated_assets/
+data/
+uploads/
+outputs/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 演示/联调用的真实人脸照片，绝不入库
+test/test1.jpeg
+
+# ===== 备份、临时目录与日志 =====
+backup/
+tmp/
+temp/
+logs/
+.screenshots/
+*.log
+*.tmp
+*.bak
+*.orig
+*.swp
+
+# ===== 密钥与令牌 =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+*credentials*.json
+*token*.json
+id_rsa*
+id_ed25519*
+
+# ===== 大体积产物与打包件 =====
+*.zip
+*.7z
+*.rar
+*.mp4
+*.mov
+*.avi
+# 软件著作权登记材料属于交付打包件（含 11.7MB 压缩包与界面截图），不入库
+著作权/
+
+# ===== 编辑器与工具本地状态 =====
+.trae/
+.memsearch/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

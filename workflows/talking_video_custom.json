@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "step": "口播视频生成（自定义音色）",
+    "purpose": "以用户上传的示例声音为音色参考，用文案合成口播表演，输出 10 秒竖屏成片",
+    "note": "本模板为占位结构。必须手工改的字段：节点 2 的 ckpt_name；节点 4 的 class_type 须替换为服务器上实际安装的语音克隆/零样本 TTS 节点（需同时接收文案与参考音频），并按该节点要求补齐入参。节点 7 使用 ComfyUI 的 LoadAudio，示例音频由服务端上传到 input 目录后注入。若实际节点不支持 LoadAudio，可改成对应的音频加载节点。",
+    "tokens": "以下占位由服务端注入，不要手改：首帧图、文案、示例音频、负向提示词、文件名前缀、随机种子。",
+    "output": "输出节点放在 6 号，产出需落在 images、gifs 或 videos 任一键下，服务端按此顺序取件。",
+    "input_audio": "用户示例声音，服务端已限制为 5-30 秒、单人清晰发声；是否转码与降噪由实际 TTS 节点的前置处理决定。"
+  },
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "__FIRST_FRAME__"
+    }
+  },
+  "2": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "PUT_CHECKPOINT_NAME_HERE.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__NEGATIVE__",
+      "clip": ["2", 1]
+    }
+  },
+  "4": {
+    "class_type": "PUT_VOICE_CLONE_TTS_NODE",
+    "inputs": {
+      "text": "__TEXT__",
+      "reference_audio": ["7", 0]
+    }
+  },
+  "5": {
+    "class_type": "PUT_TALKING_HEAD_NODE",
+    "inputs": {
+      "image": ["1", 0],
+      "audio": ["4", 0],
+      "negative": ["3", 0],
+      "seed": "__SEED__"
+    }
+  },
+  "6": {
+    "class_type": "PUT_VIDEO_SAVE_NODE",
+    "inputs": {
+      "frames": ["5", 0],
+      "filename_prefix": "__PREFIX__"
+    }
+  },
+  "7": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "__VOICE_SAMPLE__"
+    }
+  }
+}

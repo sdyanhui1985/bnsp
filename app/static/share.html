@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="share-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8e1518">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:image" content="{{IMAGE}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="{{URL}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="image" href="/demo-static/title.png">
+  <link rel="stylesheet" href="/demo-static/demo.css?v=20261228-style1">
+  <link rel="stylesheet" href="/demo-static/studio.css?v=20261228-style1">
+</head>
+<body class="share-page">
+<header class="mast">
+  <div class="mast-inner">
+    <a href="/themes" class="brand" aria-label="年映，返回节日专题"><svg viewBox="0 0 40 40" width="34" height="34" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M20 7C9-6-6 9 7 20-6 31 9 46 20 33 31 46 46 31 33 20 46 9 31-6 20 7ZM16 12V28L29 20Z"/></svg>年映</a>
+    <h1><img id="shareTitleImg" src="/demo-static/title.png" alt="AI 拜年视频"><small id="shareStamp">新春</small></h1>
+    <div class="utilities"><a id="shareMakeTop" href="/demo">我也要制作 →</a></div>
+  </div>
+</header><main class="share-wrap">
+  <section class="card share-card" id="shareCard">
+    <div id="shareLoading" class="empty">正在加载视频…</div>
+    <video id="shareVideo" controls playsinline hidden></video>
+    <div class="share-info" hidden>
+      <p class="eyebrow" id="shareEyebrow">新 春 贺 礼</p>
+      <h2 id="shareHeading">给你拜年啦</h2>
+      <div class="share-meta" id="shareMeta"></div>
+      <div class="share-quote" id="shareQuote"></div>
+      <div class="row">
+        <a id="shareDownload" class="button primary" href="#" download="拜年视频.mp4">下载视频</a>
+        <button id="shareButton" class="ghost" type="button">转发 / 分享</button>
+      </div>
+      <p class="hint" id="shareLink"></p>
+      <div class="row">
+        <a class="button ghost" id="shareMakeCta" href="/demo">制作我的拜年视频 →</a>
+      </div>
+    </div>
+  </section>
+  <div id="shareError" class="card empty" hidden></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var parts = location.pathname.split("/").filter(Boolean);
+  var jobId = parts[parts.length - 1] || "";
+  var meta = null;
+  var card = document.getElementById("shareCard");
+  var loading = document.getElementById("shareLoading");
+  var errorBox = document.getElementById("shareError");
+
+  function showError(message) {
+    card.hidden = true;
+    errorBox.hidden = false;
+    errorBox.textContent = message;
+  }
+
+  function render(data) {
+    meta = data;
+    var christmas = data.theme === "christmas";
+    if (christmas) document.body.setAttribute("data-theme", "christmas");
+    document.getElementById("shareTitleImg").src = christmas
+      ? "/demo-static/christmas-title.png" : "/demo-static/title.png";
+    document.getElementById("shareTitleImg").alt = christmas ? "AI 圣诞祝福" : "AI 拜年视频";
+    document.getElementById("shareStamp").textContent = christmas ? "圣诞" : "新春";
+    document.getElementById("shareEyebrow").textContent = christmas ? "圣 诞 祝 福" : "新 春 贺 礼";
+    document.getElementById("shareHeading").textContent = christmas ? "送你一份圣诞祝福" : "给你拜年啦";
+    document.getElementById("shareMakeTop").href = christmas ? "/demo/christmas" : "/demo";
+    document.getElementById("shareMakeCta").href = christmas ? "/demo/christmas" : "/demo";
+    document.getElementById("shareMakeCta").textContent = christmas
+      ? "制作我的圣诞祝福视频 →" : "制作我的拜年视频 →";
+    loading.hidden = true;
+    card.hidden = false;
+    card.querySelector(".share-info").hidden = false;
+    var video = document.getElementById("shareVideo");
+    video.src = data.video_url;
+    video.hidden = false;
+    video.onloadedmetadata = function () {
+      card.classList.toggle("landscape", video.videoWidth > video.videoHeight);
+    };
+    video.load();
+    document.getElementById("shareDownload").href = data.video_url;
+    document.getElementById("shareDownload").setAttribute("download", (christmas ? "圣诞祝福视频" : "拜年视频") + ".mp4");
+    var resolution = data.resolution_label || (data.width && data.height ? data.width + " × " + data.height : "");
+    document.getElementById("shareMeta").textContent =
+      "时长 " + (data.duration || 10) + " 秒" +
+      (resolution ? " · " + resolution : "") +
+      (data.action_name ? " · " + data.action_name : "") +
+      (data.voice_label ? " · " + data.voice_label : "");
+    document.getElementById("shareQuote").textContent = data.text ? "“" + data.text + "”" : "";
+    document.getElementById("shareLink").textContent = "分享链接：" + location.href;
+  }
+
+  async function share() {
+    if (!meta) return;
+    var christmas = meta.theme === "christmas";
+    var url = location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: christmas ? "我的圣诞祝福视频" : "我的拜年视频",
+          text: christmas ? "我用 AI 生成了一条圣诞祝福视频，快来看看！" : "我用 AI 生成了一条拜年视频，快来看看！",
+          url: url,
+        });
+        return;
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      window.alert("分享链接已复制，可粘贴发给亲友");
+    } catch (error) {
+      window.prompt("复制分享链接", url);
+    }
+  }
+
+  document.getElementById("shareButton").addEventListener("click", share);
+
+  if (!jobId) {
+    showError("分享链接不完整");
+    return;
+  }
+  fetch("/demo/meta/" + encodeURIComponent(jobId))
+    .then(function (resp) {
+      return resp.json().then(function (body) {
+        if (!resp.ok) throw new Error(body.detail || "视频不存在");
+        return body;
+      });
+    })
+    .then(render)
+    .catch(function (error) {
+      showError("这条视频不存在或链接已失效：" + error.message);
+    });
+})();
+</script>
+</body>
+</html>

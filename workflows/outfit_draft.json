@@ -1,0 +1,84 @@
+{
+  "_meta": {
+    "step": "换装低清草稿",
+    "purpose": "快速出图，让用户在拍照环节当场看到换上拜年服的效果",
+    "note": "本模板为占位结构，节点图与实际模型均须按服务器环境替换后才能运行。以下字段必须手工改：节点 3 的 ckpt_name；节点 10 的 class_type 须替换为实际换装节点（例如基于 IPAdapter 的换装链路或专用虚拟试衣节点），并按该节点要求补齐入参。",
+    "tokens": "以下占位由服务端注入，不要手改：照片、服装参考图、正向提示词、负向提示词、文件名前缀、随机种子。",
+    "target_cost": "低分辨率、低步数，优先速度"
+  },
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "__PHOTO__"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "__OUTFIT_REF__"
+    }
+  },
+  "3": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "PUT_CHECKPOINT_NAME_HERE.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__POSITIVE__",
+      "clip": ["3", 1]
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__NEGATIVE__",
+      "clip": ["3", 1]
+    }
+  },
+  "10": {
+    "class_type": "PUT_OUTFIT_TRANSFER_NODE",
+    "inputs": {
+      "image": ["1", 0],
+      "outfit_reference": ["2", 0]
+    }
+  },
+  "6": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["10", 0],
+      "vae": ["3", 2]
+    }
+  },
+  "7": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": "__SEED__",
+      "steps": 12,
+      "cfg": 4.5,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 0.55,
+      "model": ["3", 0],
+      "positive": ["4", 0],
+      "negative": ["5", 0],
+      "latent_image": ["6", 0]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["7", 0],
+      "vae": ["3", 2]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["8", 0],
+      "filename_prefix": "__PREFIX__"
+    }
+  }
+}

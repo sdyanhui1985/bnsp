@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcf7ee">
+  <title>节日专题 · 年映</title>
+  <meta name="description" content="选择一个节日专题，用照片生成专属于你的 AI 节日祝福视频。">
+  <link rel="stylesheet" href="/demo-static/themes.css?v=20261228-style2">
+</head>
+<body class="themes-page">
+  <div class="themes-shell">
+    <header class="themes-header">
+      <a class="themes-brand" href="/themes" aria-label="年映 节日专题">
+        <svg viewBox="0 0 40 40" width="34" height="34" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M20 7C9-6-6 9 7 20-6 31 9 46 20 33 31 46 46 31 33 20 46 9 31-6 20 7ZM16 12V28L29 20Z"/></svg>
+        <span>年映</span>
+      </a>
+      <div class="themes-account">
+        <a href="/demo?works=1" class="themes-works"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="m10 9 5 3.5-5 3.5z"/></svg>我的作品</a>
+        <span id="phoneLabel" class="themes-phone"></span>
+        <button id="logout" type="button" class="themes-logout">退出登录</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="themes-hero">
+        <h1>选择节日主题</h1>
+        <p>一张照片，一段亲口说出的节日祝福。</p>
+      </section>
+      <section class="theme-grid" aria-label="节日专题选择">
+        <a class="theme-card newyear-card" href="/demo">
+          <img class="theme-art" src="/demo-static/themes/newyear.webp" alt="">
+          <div class="theme-copy">
+            <h2><img src="/demo-static/themes/spring.png" alt="新春贺岁"></h2>
+            <p>穿上中式新装，在万家灯火里拜个年。</p>
+            <span class="theme-cta">制作拜年视频<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+          </div>
+        </a>
+        <a class="theme-card christmas-card" href="/demo/christmas">
+          <img class="theme-art" src="/demo-static/themes/christmas.webp" alt="">
+          <div class="theme-copy">
+            <h2><img src="/demo-static/themes/winter.png" alt="圣诞暖冬"></h2>
+            <p>伴着圣诞树和炉火，把温暖送到远方。</p>
+            <span class="theme-cta">制作圣诞视频<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <footer class="themes-footer">
+      <p>年映 · AI 生成内容仅供娱乐与祝福，请使用本人或已获授权的照片和声音。</p>
+      <p><a href="/demo-static/privacy.html">隐私政策</a> · <a href="/demo-static/terms.html">用户协议</a></p>
+    </footer>
+  </div>
+  <script src="/demo-static/themes.js?v=20261225-posters"></script>
+</body>
+</html>

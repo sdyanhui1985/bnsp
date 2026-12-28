@@ -1,0 +1,12 @@
+[Unit]
+Description=bnsp ADL ComfyUI SSH tunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -N -i /root/.ssh/id_ed25519_bnsp -p 11431 -o BatchMode=yes -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new -L 127.0.0.1:8188:127.0.0.1:8188 root@connect.bjb2.seetacloud.com
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

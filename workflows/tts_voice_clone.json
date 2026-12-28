@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "step": "Qwen3-TTS 声音克隆配音",
+    "purpose": "用上传的示例声音克隆音色，把祝福语合成为口播音频",
+    "note": "使用 ComfyUI-Qwen-TTS 的 FB_Qwen3TTSVoiceClone 节点与 1.7B Base 模型；模型放在 models/qwen-tts/Qwen3-TTS-12Hz-1.7B-Base，tokenizer 放在 models/qwen-tts/Qwen3-TTS-Tokenizer-12Hz。已有示例音频文字时填写参照文本可提高克隆质量；没有参照文本时可把节点 2 的 x_vector_only 改为 true。",
+    "tokens": "以下占位由服务端注入，不要手改：示例音频、参照文本、目标祝福语、随机种子、输出文件名前缀。"
+  },
+  "1": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "__REF_AUDIO__"
+    }
+  },
+  "2": {
+    "class_type": "FB_Qwen3TTSVoiceClone",
+    "inputs": {
+      "target_text": "__TARGET_TEXT__",
+      "model_choice": "1.7B",
+      "device": "auto",
+      "precision": "bf16",
+      "language": "Chinese",
+      "ref_audio": ["1", 0],
+      "ref_text": "__REF_TEXT__",
+      "seed": "__SEED__",
+      "max_new_tokens": 2048,
+      "top_p": 0.8,
+      "top_k": 20,
+      "temperature": 1.0,
+      "repetition_penalty": 1.05,
+      "x_vector_only": false,
+      "attention": "auto",
+      "unload_model_after_generate": true
+    }
+  },
+  "3": {
+    "class_type": "SaveAudio",
+    "inputs": {
+      "audio": ["2", 0],
+      "filename_prefix": "__PREFIX__"
+    }
+  }
+}

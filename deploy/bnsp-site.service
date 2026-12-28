@@ -1,0 +1,19 @@
+[Unit]
+Description=bnsp H5 website (FastAPI)
+After=network.target bnsp-adl-tunnel.service
+Wants=bnsp-adl-tunnel.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/bnsp
+Environment=COMFY_BASE_URL=http://127.0.0.1:8188
+Environment=PUBLIC_SITE=1
+EnvironmentFile=-/etc/bnsp/sms.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/bnsp/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

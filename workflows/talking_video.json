@@ -1,0 +1,51 @@
+{
+  "_meta": {
+    "step": "口播视频生成",
+    "purpose": "以首帧为驱动图，用文案与音色合成口播表演，输出 10 秒竖屏成片",
+    "note": "本模板为占位结构。必须手工改的字段：节点 2 的 ckpt_name；节点 4、5、6 的 class_type 须替换为服务器上实际安装的语音合成与口播驱动节点，并按这些节点要求补齐入参。若服务器没有语音合成节点，可改为先由服务端生成音频再上传，届时把 4 号节点换成 LoadAudio 并把占位换成音频文件。",
+    "tokens": "以下占位由服务端注入，不要手改：首帧图、文案、音色 id、负向提示词、文件名前缀、随机种子。",
+    "output": "输出节点放在 6 号，产出需落在 images、gifs 或 videos 任一键下，服务端按此顺序取件。"
+  },
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "__FIRST_FRAME__"
+    }
+  },
+  "2": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "PUT_CHECKPOINT_NAME_HERE.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "__NEGATIVE__",
+      "clip": ["2", 1]
+    }
+  },
+  "4": {
+    "class_type": "PUT_TTS_NODE",
+    "inputs": {
+      "text": "__TEXT__",
+      "voice_id": "__VOICE__"
+    }
+  },
+  "5": {
+    "class_type": "PUT_TALKING_HEAD_NODE",
+    "inputs": {
+      "image": ["1", 0],
+      "audio": ["4", 0],
+      "negative": ["3", 0],
+      "seed": "__SEED__"
+    }
+  },
+  "6": {
+    "class_type": "PUT_VIDEO_SAVE_NODE",
+    "inputs": {
+      "frames": ["5", 0],
+      "filename_prefix": "__PREFIX__"
+    }
+  }
+}

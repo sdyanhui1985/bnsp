@@ -1,0 +1,15 @@
+﻿* { box-sizing:border-box }
+/* 品牌色：与工作台 demo.css 的 --accent 保持一致 */
+:root { --accent:#be3027 }
+body { margin:0; padding:clamp(18px,6vw,80px) 4%; color:#382a28; background:linear-gradient(180deg,#30142680,transparent 25rem),url(themes/night.webp) top center / 100% 340px no-repeat,#f7f2ea; font:16px/1.92 "PingFang SC","Microsoft YaHei",sans-serif }
+main { max-width:860px; padding:clamp(22px,5vw,68px); margin:auto; background:#fffefa; border-radius:22px; box-shadow:0 15px 50px #51151818 }
+h1 { font:700 clamp(30px,4vw,44px)/1.4 SimSun,serif; margin:28px 0 6px }
+h2 { margin:32px 0 12px; font-size:20px; color:var(--accent) }
+p,ul { margin:10px 0 }
+ul { padding-left:1.3em }
+li+li { margin-top:7px }
+a { color:var(--accent); text-underline-offset:3px }
+.meta { color:#76655e; font-size:13px }
+.back { font-size:14px; text-decoration:none; border-bottom:1px solid #d4a589; padding-bottom:4px }
+.note { background:#fcf3e8; padding:18px 20px; border-left:3px solid #be8654; border-radius:0 12px 12px 0; color:#694331; margin-top:25px }
+@media(max-width:560px) { body { font-size:15px } h2 { font-size:18px } }
