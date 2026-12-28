@@ -20,6 +20,7 @@
 - 2026-12-22 节日专题分类：登录成功后进入 `/themes`，用代表图选择“拜年专题”（`/demo`）或新增的“圣诞专题”（`/demo/christmas`）；圣诞专题新增 4 套圣诞服装、4 个圣诞场景、24 条圣诞寄语与中性节日动作，主视觉、标题、分享文案/OG 图按专题切换；静态版本 `20261222-d`。
 - 2026-12-22 登录落地兜底：登录成功后写入 5 分钟有效的 `bnsp_theme_pending` 标记；即使浏览器继续使用旧登录页缓存并跳往 `/demo`，服务端也会将本次登录导向 `/themes`，进入专题页或圣诞页后清除标记。
 - 2026-12-22 视觉升级（`20261222-night1`）：登录页、节日专题页、创作页和隐私/协议阅读页换用夜景灯饰与摄影棚风格；新增 `studio.css`、`reading.css`、`themes/night.webp`、`themes/spring.png`、`themes/winter.png`、`themes/greeting.png`、场景 WebP 缩略图和圣诞服装 WebP 缩略图；专题分类页使用 `themes.css?v=20261223-fit`。
+- 2026-12-28 增量发布：同步 `app/` 下 8 个模块（`auth/config/demo/ledger/main/models/quotes/store`）、新增目录与模板 `app/templates/demo.html`（新春与圣诞共用一份结构，`{{TOKEN}}` 由服务端渲染）、以及 10 个 `app/static/` 文件；`requirements.txt` 与 `workflows/` 当日无改动未上传，`data/`、`/etc/bnsp/sms.env`、`/etc/nginx/nginx.conf` 均未触碰；部署前备份在 `/opt/bnsp/backups/bnsp_program_20261228_211738.tar.gz`（app + workflows + requirements）。
 - 最近一次完整重新发布：2026-12-25 14:26（程序、静态资源、工作流和文档整体覆盖；`/opt/bnsp/data` 保留；旧程序备份在 `/opt/bnsp/backups/bnsp_program_20261225_142652.tar.gz`）。
 
 ## 架构
@@ -124,6 +125,14 @@ systemctl restart bnsp-site
 - **不要在正在生成视频或角色时重启 `bnsp-site`**，当前任务状态保存在内存中，重启会中断任务。
 - 更换 Nginx 配置前先执行 `nginx -t`；配置模板见 `deploy/nginx.conf`。
 - 服务器上的 `data` 目录不能随意覆盖或删除，里面有用户生成文件。
+
+## 2026-12-28 部署与修复记录
+
+- 部署顺序：先读 `deploy/README.md` 核对服务器现状，再备份 `/opt/bnsp/backups/bnsp_program_20261228_211738.tar.gz`，随后只上传当日改动文件（19 个，md5 与本地一致），最后重启并验证。
+- 页面渲染方式变化：`/demo` 与 `/demo/christmas` 改为共用 `app/templates/demo.html`，由 `demo._render_demo_page` 替换 `{{TOKEN}}` 后返回；该目录不在 `/demo-static` 挂载范围内，未渲染的模板不会被静态暴露。
+- 修复 1（关闭阶段报错）：`app/worker.py` 的 `Worker` 继承 `threading.Thread`，原先把事件存成 `self._stop`，覆盖了 `Thread._stop()`，Python 3.12 上 `worker.join()` 会抛 `TypeError: 'Event' object is not callable`，导致 `Application shutdown failed`，`lifespan` 收尾的 `client.close()`、`store.close()` 不执行。已改名为 `self._stop_event`（5 处引用同步修改）。修复后重启日志为 `Application shutdown complete.`，无异常。
+- 修复 2（旧模板副本残留）：`/opt/bnsp/app/static/demo.html`、`christmas.html` 是 12-22 旧版页面，新代码不再读取，但此前仍可匿名访问。已先归档到 `/opt/bnsp/backups/stale_static_20261228/` 再从 `app/static/` 删除；现在 `https://49.235.189.18/demo-static/demo.html` 与 `/demo-static/christmas.html` 返回 404，`studio.css`、`demo.css`、`demo.js`、`title.png` 等仍为 200。
+- 复测结果：`/health`、`/login` 返回 200；未登录访问 `/themes`、`/demo`、`/demo/christmas` 为 303 跳登录；HTTPS 登录后 `/themes` 200、`/demo` 200（标题“拜年视频生成”）、`/demo/christmas` 200（标题“圣诞祝福视频生成”），页面无 `{{` 残留；`/docs`、`/jobs`、`/ledger`、`/admin`、`/openapi.json` 仍对外 404。
 
 ## 仍需补齐的正式上线项
 

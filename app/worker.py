@@ -24,18 +24,19 @@ class Worker(threading.Thread):
         super().__init__(name="comfy-worker", daemon=True)
         self.store = store
         self.client = client
-        self._stop = threading.Event()
+        # 不能叫 _stop：Thread 内部用 Thread._stop() 收尾，同名属性会覆盖该方法导致 join() 报错
+        self._stop_event = threading.Event()
 
     def run(self) -> None:
         log.info("worker 启动，并发上限 1")
-        while not self._stop.is_set():
+        while not self._stop_event.is_set():
             processed = self._tick()
             if not processed:
-                self._stop.wait(config.WORKER_IDLE_SLEEP_S)
+                self._stop_event.wait(config.WORKER_IDLE_SLEEP_S)
         log.info("worker 退出")
 
     def stop(self) -> None:
-        self._stop.set()
+        self._stop_event.set()
 
     def _tick(self) -> bool:
         job = self.store.next_compute(COMPUTE_STATUSES)
@@ -46,7 +47,7 @@ class Worker(threading.Thread):
         except Exception as exc:  # 单条失败不拖垮整个 worker
             log.warning("任务 %s 失败: %s", job["id"], exc)
             self._fail_or_retry(job, exc)
-            self._stop.wait(config.WORKER_ERROR_SLEEP_S)
+            self._stop_event.wait(config.WORKER_ERROR_SLEEP_S)
         return True
 
     def _advance(self, job: Dict[str, Any]) -> None:
